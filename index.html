@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velora Clients</title>
+    <meta name="description" content="Modern, fast, and secure client-side tools platform.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS (CDN for standalone file) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0E45EB',
+                        primaryLight: '#3969ff',
+                        darkBg: '#080C16',
+                        darkCard: '#111827',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon': '0 0 20px rgba(14, 69, 235, 0.4)',
+                        'neon-hover': '0 0 35px rgba(14, 69, 235, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Required Client-Side Libraries -->
+    <!-- jsPDF for Text to PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- PDF.js for PDF to Text -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <!-- Mammoth for DOCX to Text -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* Custom CSS for Glassmorphism & Animations */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .dark body {
+            background-color: #080C16;
+            color: #f8fafc;
+            /* Subtle grid background for SaaS look */
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tool-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-8px);
+            border-color: #0E45EB;
+        }
+
+        .dark .tool-card:hover {
+            box-shadow: 0 0 25px rgba(14, 69, 235, 0.3);
+            background: rgba(14, 69, 235, 0.05);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #0E45EB, #00d2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0E45EB; }
+
+        /* Loader */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top: 3px solid #0E45EB;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Drag & Drop Zone */
+        .drop-zone {
+            border: 2px dashed rgba(14, 69, 235, 0.4);
+            transition: all 0.3s;
+        }
+        .drop-zone.dragover {
+            background: rgba(14, 69, 235, 0.1);
+            border-color: #0E45EB;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-panel border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                    <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-neon">
+                        <i class="fa-solid fa-layer-group text-white text-lg"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight">Velora<span class="text-primary">Clients</span></span>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="relative">
+                        <input type="text" id="global-search" placeholder="Search tools..." class="w-64 pl-10 pr-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 border-none focus:ring-2 focus:ring-primary text-sm outline-none transition-all">
+                        <i class="fa-solid fa-search absolute left-4 top-2.5 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors">
+                        <i class="fa-solid fa-moon dark:hidden text-gray-700"></i>
+                        <i class="fa-solid fa-sun hidden dark:block text-yellow-400"></i>
+                    </button>
+                    <a href="https://github.com" target="_blank" class="hidden sm:flex items-center gap-2 bg-gray-900 dark:bg-white dark:text-black text-white px-5 py-2 rounded-full font-medium hover:opacity-90 transition-opacity">
+                        <i class="fa-brands fa-github"></i> Star us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main View (Dashboard) -->
+    <main id="view-dashboard" class="flex-grow">
+        <!-- Hero Section -->
+        <section class="relative pt-24 pb-16 overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[50%] bg-primary opacity-20 blur-[120px] rounded-full"></div>
+                <div class="absolute bottom-[-10%] right-[-10%] w-[30%] h-[40%] bg-purple-600 opacity-20 blur-[100px] rounded-full"></div>
+            </div>
+            
+            <div class="relative z-10 max-w-4xl mx-auto text-center px-4">
+                <div class="inline-block mb-4 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-semibold tracking-wide backdrop-blur-md">
+                    <i class="fa-solid fa-bolt mr-2"></i> 100% Client-Side Processing
+                </div>
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+                    The Ultimate <br/> <span class="text-gradient">Workspace Toolkit</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto">
+                    A premium suite of highly optimized tools. No servers, no tracking, instant results. Process everything securely within your browser.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="document.getElementById('tools-grid').scrollIntoView()" class="px-8 py-3.5 rounded-full bg-primary text-white font-semibold shadow-neon hover:shadow-neon-hover transition-all hover:-translate-y-1">
+                        Explore Tools <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tools Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="tools-grid-section">
+            
+            <!-- Filters -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-12" id="category-filters">
+                <button class="filter-btn active px-5 py-2 rounded-full bg-primary text-white font-medium text-sm transition-all" data-filter="all">All Tools</button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium text-sm hover:bg-gray-300 dark:hover:bg-gray-700 transition-all" data-filter="image">Image / Media</button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium text-sm hover:bg-gray-300 dark:hover:bg-gray-700 transition-all" data-filter="document">Documents</button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium text-sm hover:bg-gray-300 dark:hover:bg-gray-700 transition-all" data-filter="utility">Utilities</button>
+            </div>
+
+            <!-- Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tools-grid">
+                <!-- Cards injected by JS -->
+            </div>
+            
+            <div id="no-results" class="hidden text-center py-20 text-gray-500">
+                <i class="fa-solid fa-ghost text-4xl mb-4"></i>
+                <p class="text-xl">No tools found matching your search.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Tool Viewer View (Hidden by default) -->
+    <main id="view-tool" class="flex-grow hidden max-w-5xl mx-auto w-full px-4 py-8">
+        <button onclick="goHome()" class="mb-6 flex items-center text-gray-500 hover:text-primary transition-colors font-medium">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Workspace
+        </button>
+        
+        <div class="glass-panel rounded-2xl p-6 md:p-10 shadow-lg relative overflow-hidden">
+            <!-- Decorative Glow inside tool -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-primary opacity-10 blur-[80px] rounded-full pointer-events-none"></div>
+
+            <div class="flex items-center gap-4 mb-8">
+                <div id="tool-header-icon" class="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-2xl shadow-sm">
+                    <!-- Icon -->
+                </div>
+                <div>
+                    <h2 id="tool-header-title" class="text-3xl font-bold">Tool Title</h2>
+                    <p id="tool-header-desc" class="text-gray-500 dark:text-gray-400">Description</p>
+                </div>
+            </div>
+
+            <!-- Tool Container (Where individual UIs are swapped) -->
+            <div id="tool-content-area" class="relative z-10">
+                
+                <!-- 1. Image Background Remover -->
+                <div id="ui-bg-remove" class="tool-ui hidden space-y-6">
+                    <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-primary p-4 rounded text-sm text-blue-800 dark:text-blue-200 mb-4">
+                        <i class="fa-solid fa-info-circle mr-2"></i> <strong>Note:</strong> Client-side removal uses color-thresholding (Chroma-key logic). Best for images with solid contrasting backgrounds.
+                    </div>
+                    <div class="drop-zone rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('bg-file').click()" id="bg-drop">
+                        <i class="fa-solid fa-cloud-arrow-up text-4xl text-primary mb-3"></i>
+                        <h3 class="text-lg font-medium">Drag & Drop Image or Click to Browse</h3>
+                        <p class="text-sm text-gray-500 mt-1">Supports PNG, JPG</p>
+                        <input type="file" id="bg-file" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden" id="bg-workspace">
+                        <div>
+                            <h4 class="font-semibold mb-2">Original</h4>
+                            <img id="bg-img-preview" class="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 object-contain h-64">
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">Result</h4>
+                            <canvas id="bg-canvas" class="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent object-contain h-64 shadow-[inset_0_0_10px_rgba(0,0,0,0.1)] dark:bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYGAQYcAP3uCTZhw1gGGYhAGBZIA/GPeBOTKEQToYRg0YNYBhGIVBAgBUvQcwv+gQ2AAAAABJRU5ErkJggg==')]"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 hidden" id="bg-actions">
+                        <div class="flex items-center gap-2 flex-grow">
+                            <label class="text-sm font-medium">Tolerance:</label>
+                            <input type="range" id="bg-tolerance" min="0" max="255" value="40" class="w-full accent-primary" onchange="processBackgroundRemoval()">
+                        </div>
+                        <button onclick="downloadCanvas('bg-canvas', 'removed-bg.png')" class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primaryLight transition-colors">
+                            <i class="fa-solid fa-download mr-2"></i> Download PNG
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. QR Code Generator -->
+                <div id="ui-qr-gen" class="tool-ui hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Text or URL</label>
+                                <textarea id="qr-input" rows="4" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-primary outline-none" placeholder="Enter link or text here..."></textarea>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="flex-1">
+                                    <label class="block text-sm font-medium mb-1">Color</label>
+                                    <input type="color" id="qr-color" value="#0E45EB" class="w-full h-10 rounded cursor-pointer border-0 p-0">
+                                </div>
+                                <div class="flex-1 flex items-end">
+                                    <button onclick="generateQR()" class="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primaryLight transition-colors h-10">Generate</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center justify-center p-6 glass-panel rounded-xl border border-gray-200 dark:border-gray-700 min-h-[250px]">
+                            <div id="qr-output" class="bg-white p-4 rounded-lg shadow-sm mb-4"></div>
+                            <button id="qr-download-btn" onclick="downloadQR()" class="hidden bg-gray-800 text-white dark:bg-white dark:text-gray-900 px-6 py-2 rounded-full font-medium transition-colors">
+                                <i class="fa-solid fa-download mr-2"></i> Save Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Text to PDF Converter -->
+                <div id="ui-text-pdf" class="tool-ui hidden space-y-4">
+                    <label class="block text-sm font-medium">Document Content</label>
+                    <textarea id="pdf-text-input" rows="12" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-4 focus:ring-2 focus:ring-primary outline-none font-mono text-sm" placeholder="Type or paste your text here to convert to PDF..."></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="convertToPDF()" class="bg-primary text-white px-8 py-3 rounded-lg font-medium hover:bg-primaryLight transition-colors shadow-neon">
+                            <i class="fa-solid fa-file-pdf mr-2"></i> Export to PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. PDF to Text Extractor -->
+                <div id="ui-pdf-text" class="tool-ui hidden space-y-4">
+                    <div class="drop-zone rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('pdf-file').click()">
+                        <i class="fa-solid fa-file-pdf text-4xl text-red-500 mb-3"></i>
+                        <h3 class="text-lg font-medium">Upload PDF File</h3>
+                        <p class="text-sm text-gray-500 mt-1">Extracts readable text natively.</p>
+                        <input type="file" id="pdf-file" accept=".pdf" class="hidden" onchange="extractPDFText(event)">
+                    </div>
+                    <div id="pdf-loading" class="hidden flex items-center justify-center py-4">
+                        <div class="spinner mr-3"></div> <span>Processing document...</span>
+                    </div>
+                    <div id="pdf-output-container" class="hidden space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-medium">Extracted Text</label>
+                            <button onclick="copyToClipboard('pdf-text-output')" class="text-primary hover:underline text-sm"><i class="fa-regular fa-copy"></i> Copy All</button>
+                        </div>
+                        <textarea id="pdf-text-output" rows="10" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-4 outline-none font-mono text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- 5. Text to DOC Converter -->
+                <div id="ui-text-doc" class="tool-ui hidden space-y-4">
+                    <label class="block text-sm font-medium">Document Content</label>
+                    <textarea id="doc-text-input" rows="12" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-4 focus:ring-2 focus:ring-primary outline-none font-mono text-sm" placeholder="Write content to save as MS Word (.doc) format..."></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="convertToDOC()" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-500 transition-colors shadow-lg shadow-blue-500/30">
+                            <i class="fa-solid fa-file-word mr-2"></i> Export to DOC
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 6. DOC to Text Extractor -->
+                <div id="ui-doc-text" class="tool-ui hidden space-y-4">
+                    <div class="drop-zone rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('doc-file').click()">
+                        <i class="fa-solid fa-file-word text-4xl text-blue-500 mb-3"></i>
+                        <h3 class="text-lg font-medium">Upload DOCX File</h3>
+                        <p class="text-sm text-gray-500 mt-1">Parses Word documents client-side.</p>
+                        <input type="file" id="doc-file" accept=".docx" class="hidden" onchange="extractDOCXText(event)">
+                    </div>
+                    <div id="doc-output-container" class="hidden space-y-2">
+                         <div class="flex justify-between items-center">
+                            <label class="block text-sm font-medium">Extracted Text</label>
+                            <button onclick="copyToClipboard('doc-text-output')" class="text-primary hover:underline text-sm"><i class="fa-regular fa-copy"></i> Copy All</button>
+                        </div>
+                        <textarea id="doc-text-output" rows="10" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-4 outline-none font-mono text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- 7. Image to Text (OCR) -->
+                <div id="ui-img-ocr" class="tool-ui hidden space-y-4">
+                    <div class="drop-zone rounded-xl p-8 text-center cursor-pointer" onclick="document.getElementById('ocr-file').click()">
+                        <i class="fa-solid fa-language text-4xl text-green-500 mb-3"></i>
+                        <h3 class="text-lg font-medium">Upload Image with Text</h3>
+                        <p class="text-sm text-gray-500 mt-1">Powered by Tesseract.js Neural Nets</p>
+                        <input type="file" id="ocr-file" accept="image/*" class="hidden" onchange="performOCR(event)">
+                    </div>
+                    
+                    <div id="ocr-progress-container" class="hidden py-4">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span id="ocr-status">Initializing Engine...</span>
+                            <span id="ocr-percent">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                            <div id="ocr-progress-bar" class="bg-primary h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div id="ocr-output-container" class="hidden space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-medium">Recognized Text</label>
+                            <button onclick="copyToClipboard('ocr-text-output')" class="text-primary hover:underline text-sm"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <textarea id="ocr-text-output" rows="8" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-4 outline-none font-mono text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- 8. YouTube Thumbnail Downloader -->
+                <div id="ui-yt-thumb" class="tool-ui hidden space-y-6">
+                    <div class="flex gap-2">
+                        <input type="text" id="yt-url" class="flex-grow bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-red-500 outline-none" placeholder="Paste YouTube Video URL (e.g. https://youtube.com/watch?v=...)">
+                        <button onclick="fetchYTThumbnails()" class="bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-500 transition-colors shadow-lg shadow-red-600/30">
+                            <i class="fa-brands fa-youtube mr-2"></i> Fetch
+                        </button>
+                    </div>
+                    
+                    <div id="yt-results" class="hidden space-y-6 mt-6">
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900/50">
+                            <h4 class="font-medium mb-3 flex items-center justify-between">
+                                Maximum Resolution (HD) 
+                                <a id="yt-dl-hd" target="_blank" class="text-xs bg-gray-200 dark:bg-gray-800 px-3 py-1.5 rounded hover:bg-gray-300 dark:hover:bg-gray-700 transition"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open Image</a>
+                            </h4>
+                            <img id="yt-img-hd" class="w-full rounded shadow-sm object-cover aspect-video bg-black" src="" alt="HD Thumbnail">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900/50">
+                                <h4 class="font-medium mb-3 flex items-center justify-between text-sm">
+                                    High Quality
+                                    <a id="yt-dl-hq" target="_blank" class="text-xs text-primary hover:underline">Open</a>
+                                </h4>
+                                <img id="yt-img-hq" class="w-full rounded shadow-sm object-cover aspect-video bg-black" src="" alt="HQ Thumbnail">
+                            </div>
+                            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900/50">
+                                <h4 class="font-medium mb-3 flex items-center justify-between text-sm">
+                                    Medium Quality
+                                    <a id="yt-dl-mq" target="_blank" class="text-xs text-primary hover:underline">Open</a>
+                                </h4>
+                                <img id="yt-img-mq" class="w-full rounded shadow-sm object-cover aspect-video bg-black" src="" alt="MQ Thumbnail">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. Password Generator -->
+                <div id="ui-pwd-gen" class="tool-ui hidden space-y-8">
+                    <div class="relative">
+                        <input type="text" id="pwd-output" readonly class="w-full bg-gray-100 dark:bg-gray-900 border-2 border-transparent focus:border-primary rounded-xl p-5 pr-16 text-2xl font-mono text-center tracking-wider outline-none shadow-inner" value="Click Generate">
+                        <button onclick="copyToClipboard('pwd-output', true)" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-primary hover:text-white transition-all flex items-center justify-center text-gray-600 dark:text-gray-300">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-6 bg-gray-50 dark:bg-gray-800/30 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="font-medium">Length</label>
+                                <span id="pwd-length-val" class="text-primary font-bold">16</span>
+                            </div>
+                            <input type="range" id="pwd-length" min="6" max="64" value="16" class="w-full accent-primary h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700" oninput="document.getElementById('pwd-length-val').innerText = this.value; generatePassword()">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="pwd-upper" checked class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="generatePassword()">
+                                <span>Uppercase (A-Z)</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="pwd-lower" checked class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="generatePassword()">
+                                <span>Lowercase (a-z)</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="pwd-nums" checked class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="generatePassword()">
+                                <span>Numbers (0-9)</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" id="pwd-syms" checked class="w-5 h-5 accent-primary rounded cursor-pointer" onchange="generatePassword()">
+                                <span>Symbols (!@#$)</span>
+                            </label>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>Strength</span>
+                                <span id="pwd-strength-text" class="font-medium text-green-500">Strong</span>
+                            </div>
+                            <div class="flex gap-1 h-2 w-full rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
+                                <div id="str-1" class="h-full w-1/4 bg-green-500 transition-colors"></div>
+                                <div id="str-2" class="h-full w-1/4 bg-green-500 transition-colors"></div>
+                                <div id="str-3" class="h-full w-1/4 bg-green-500 transition-colors"></div>
+                                <div id="str-4" class="h-full w-1/4 bg-green-500 transition-colors"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="generatePassword()" class="w-full bg-primary text-white py-4 rounded-xl font-bold text-lg hover:bg-primaryLight transition-all shadow-neon hover:shadow-neon-hover">
+                        Generate New Password <i class="fa-solid fa-rotate ml-2"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 dark:border-gray-800 mt-auto bg-white dark:bg-darkBg py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center gap-6 mb-4">
+                <a href="#" class="text-gray-400 hover:text-primary transition-colors text-xl"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-primary transition-colors text-xl"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="text-gray-400 hover:text-primary transition-colors text-xl"><i class="fa-brands fa-discord"></i></a>
+            </div>
+            <p class="text-gray-500 text-sm">© 2026 Velora Clients Workspace. Built for maximum speed & privacy. 100% Client-Side.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // --- 1. App State & Data ---
+        const toolsData = [
+            { id: 'bg-remove', name: 'Background Remover', icon: 'fa-eraser', category: 'image', desc: 'Remove backgrounds using canvas processing.', color: 'text-purple-500', bg: 'bg-purple-500/10' },
+            { id: 'img-ocr', name: 'Image to Text (OCR)', icon: 'fa-language', category: 'image', desc: 'Extract text from images using Neural Networks.', color: 'text-green-500', bg: 'bg-green-500/10' },
+            { id: 'qr-gen', name: 'QR Code Generator', icon: 'fa-qrcode', category: 'utility', desc: 'Generate customized high-quality QR codes instantly.', color: 'text-blue-500', bg: 'bg-blue-500/10' },
+            { id: 'text-pdf', name: 'Text to PDF', icon: 'fa-file-pdf', category: 'document', desc: 'Convert raw text into a clean PDF document.', color: 'text-red-500', bg: 'bg-red-500/10' },
+            { id: 'pdf-text', name: 'PDF to Text', icon: 'fa-file-lines', category: 'document', desc: 'Extract readable text natively from PDF files.', color: 'text-orange-500', bg: 'bg-orange-500/10' },
+            { id: 'text-doc', name: 'Text to DOC', icon: 'fa-file-word', category: 'document', desc: 'Export text directly into MS Word document format.', color: 'text-blue-600', bg: 'bg-blue-600/10' },
+            { id: 'doc-text', name: 'DOCX to Text', icon: 'fa-file-alt', category: 'document', desc: 'Parse and extract text from Word documents.', color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
+            { id: 'yt-thumb', name: 'YouTube Thumbnails', icon: 'fa-youtube', category: 'utility', desc: 'Download high-res thumbnails from any video.', color: 'text-red-600', bg: 'bg-red-600/10' },
+            { id: 'pwd-gen', name: 'Password Generator', icon: 'fa-key', category: 'utility', desc: 'Generate ultra-secure cryptographic passwords.', color: 'text-teal-500', bg: 'bg-teal-500/10' }
+        ];
+
+        // Initialize PDF.js Worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+        // --- 2. Core UI Logic ---
+        
+        // Theme Toggle
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            showToast(htmlElement.classList.contains('dark') ? 'Dark mode activated' : 'Light mode activated', 'success');
+        });
+
+        // Toast Notifications
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-primary'
+            };
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+
+            toast.className = `${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 transform transition-all duration-300 translate-y-10 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg"></i> <span class="font-medium">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 10);
+
+            // Animate out
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Render Dashboard Grid
+        function renderGrid(filter = 'all', searchQuery = '') {
+            const grid = document.getElementById('tools-grid');
+            const noResults = document.getElementById('no-results');
+            grid.innerHTML = '';
+            let count = 0;
+
+            toolsData.forEach(tool => {
+                const matchesFilter = filter === 'all' || tool.category === filter;
+                const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase()) || tool.desc.toLowerCase().includes(searchQuery.toLowerCase());
+                
+                if (matchesFilter && matchesSearch) {
+                    count++;
+                    const card = document.createElement('div');
+                    card.className = 'tool-card glass-panel rounded-2xl p-6 cursor-pointer relative overflow-hidden group';
+                    card.onclick = () => openTool(tool.id);
+                    
+                    card.innerHTML = `
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[40px] rounded-full group-hover:bg-primary/20 transition-colors"></div>
+                        <div class="w-12 h-12 rounded-xl ${tool.bg} ${tool.color} flex items-center justify-center text-xl mb-5 shadow-sm">
+                            <i class="fa-solid ${tool.icon}"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-primary transition-colors">${tool.name}</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">${tool.desc}</p>
+                        <div class="mt-4 flex items-center text-primary text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0">
+                            Open Tool <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+
+            if (count === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+            } else {
+                grid.classList.remove('hidden');
+                noResults.classList.add('hidden');
+            }
+        }
+
+        // Search & Filter Events
+        document.getElementById('global-search').addEventListener('input', (e) => {
+            const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+            renderGrid(activeFilter, e.target.value);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-primary', 'text-white', 'active');
+                    b.classList.add('bg-gray-200', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300');
+                });
+                e.target.classList.remove('bg-gray-200', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300');
+                e.target.classList.add('bg-primary', 'text-white', 'active');
+                
+                const filter = e.target.dataset.filter;
+                const search = document.getElementById('global-search').value;
+                renderGrid(filter, search);
+            });
+        });
+
+        // Navigation functions
+        function openTool(toolId) {
+            const tool = toolsData.find(t => t.id === toolId);
+            if (!tool) return;
+
+            // Setup Header
+            const headerIcon = document.getElementById('tool-header-icon');
+            headerIcon.className = `w-14 h-14 rounded-xl ${tool.bg} ${tool.color} flex items-center justify-center text-2xl shadow-sm`;
+            headerIcon.innerHTML = `<i class="fa-solid ${tool.icon}"></i>`;
+            document.getElementById('tool-header-title').innerText = tool.name;
+            document.getElementById('tool-header-desc').innerText = tool.desc;
+
+            // Hide all UIs, show specific one
+            document.querySelectorAll('.tool-ui').forEach(el => el.classList.add('hidden'));
+            const targetUI = document.getElementById(`ui-${toolId}`);
+            if (targetUI) {
+                targetUI.classList.remove('hidden');
+                // Run init scripts if necessary
+                if(toolId === 'pwd-gen') generatePassword();
+            }
+
+            // View switch
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-tool').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function goHome() {
+            document.getElementById('view-tool').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            document.getElementById('global-search').value = '';
+            renderGrid('all', '');
+            
+            // reset filters UI
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                if(b.dataset.filter === 'all') {
+                    b.classList.add('bg-primary', 'text-white', 'active');
+                    b.classList.remove('bg-gray-200', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300');
+                } else {
+                    b.classList.remove('bg-primary', 'text-white', 'active');
+                    b.classList.add('bg-gray-200', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300');
+                }
+            });
+        }
+
+        // Utility: Copy to Clipboard
+        function copyToClipboard(elementId, isInput = false) {
+            const element = document.getElementById(elementId);
+            const text = isInput ? element.value : element.value; // Textareas use value
+            
+            if(!text) {
+                showToast("Nothing to copy!", "error");
+                return;
+            }
+
+            // Try modern API, fallback to execCommand
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard!", "success"));
+            } else {
+                element.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("Copied to clipboard!", "success");
+                } catch (err) {
+                    showToast("Failed to copy", "error");
+                }
+            }
+        }
+
+        // --- 3. Tool Implementations ---
+
+        // Tool 1: Background Remover (Canvas Processing)
+        let bgImgOriginal = null;
+        function handleBgUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    bgImgOriginal = img;
+                    document.getElementById('bg-img-preview').src = img.src;
+                    document.getElementById('bg-workspace').classList.remove('hidden');
+                    document.getElementById('bg-actions').classList.remove('hidden');
+                    document.getElementById('bg-drop').classList.add('hidden');
+                    processBackgroundRemoval();
+                }
+                img.src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function processBackgroundRemoval() {
+            if (!bgImgOriginal) return;
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            
+            // Set dimensions to maintain aspect ratio keeping max width
+            const maxWidth = 800;
+            let width = bgImgOriginal.width;
+            let height = bgImgOriginal.height;
+            if(width > maxWidth) {
+                height = (maxWidth / width) * height;
+                width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            
+            ctx.drawImage(bgImgOriginal, 0, 0, width, height);
+            
+            const imageData = ctx.getImageData(0, 0, width, height);
+            const data = imageData.data;
+            
+            // Sample top-left pixel as assumed background color
+            const targetR = data[0], targetG = data[1], targetB = data[2];
+            const tolerance = parseInt(document.getElementById('bg-tolerance').value);
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i+1], b = data[i+2];
+                // Check distance
+                if (Math.abs(r - targetR) <= tolerance && Math.abs(g - targetG) <= tolerance && Math.abs(b - targetB) <= tolerance) {
+                    data[i+3] = 0; // Make transparent
+                }
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function downloadCanvas(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast("Image downloaded!", "success");
+        }
+
+        // Tool 2: QR Code Generator
+        let qrCodeObj = null;
+        function generateQR() {
+            const text = document.getElementById('qr-input').value;
+            const color = document.getElementById('qr-color').value;
+            const outputDiv = document.getElementById('qr-output');
+            
+            if (!text.trim()) {
+                showToast("Please enter some text or a URL", "error");
+                return;
+            }
+
+            outputDiv.innerHTML = '';
+            qrCodeObj = new QRCode(outputDiv, {
+                text: text,
+                width: 200,
+                height: 200,
+                colorDark : color,
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            document.getElementById('qr-download-btn').classList.remove('hidden');
+        }
+
+        function downloadQR() {
+            const img = document.querySelector('#qr-output img');
+            if(!img || !img.src) {
+                 // Sometime QRCode generation puts it in canvas first
+                 const cvs = document.querySelector('#qr-output canvas');
+                 if(cvs) {
+                     const a = document.createElement('a');
+                     a.href = cvs.toDataURL("image/png");
+                     a.download = 'qrcode.png';
+                     a.click();
+                 }
+                 return;
+            }
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = 'qrcode.png';
+            link.click();
+            showToast("QR Code saved!", "success");
+        }
+
+        // Tool 3: Text to PDF
+        function convertToPDF() {
+            const text = document.getElementById('pdf-text-input').value;
+            if(!text.trim()) {
+                showToast("Please enter text to convert.", "error");
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Handle long text wrapping
+            const splitText = doc.splitTextToSize(text, 180);
+            let y = 15;
+            
+            for(let i = 0; i < splitText.length; i++){
+                if (y > 280){
+                    y = 15;
+                    doc.addPage();
+                }
+                doc.text(splitText[i], 15, y);
+                y += 7;
+            }
+            
+            doc.save('document.pdf');
+            showToast("PDF Downloaded successfully!", "success");
+        }
+
+        // Tool 4: PDF to Text
+        async function extractPDFText(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const loader = document.getElementById('pdf-loading');
+            const outputContainer = document.getElementById('pdf-output-container');
+            const output = document.getElementById('pdf-text-output');
+            
+            loader.classList.remove('hidden');
+            outputContainer.classList.add('hidden');
+            output.value = '';
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    const strings = content.items.map(item => item.str);
+                    fullText += strings.join(' ') + '\n\n';
+                }
+                
+                output.value = fullText.trim();
+                loader.classList.add('hidden');
+                outputContainer.classList.remove('hidden');
+                showToast("PDF extracted successfully!", "success");
+
+            } catch (err) {
+                console.error(err);
+                loader.classList.add('hidden');
+                showToast("Failed to parse PDF.", "error");
+            }
+        }
+
+        // Tool 5: Text to DOC
+        function convertToDOC() {
+            const text = document.getElementById('doc-text-input').value;
+            if(!text.trim()) {
+                showToast("Please enter text.", "error");
+                return;
+            }
+            
+            // Basic HTML wrapper for word doc compatibility
+            const preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
+            const postHtml = "</body></html>";
+            const html = preHtml + text.replace(/\n/g, '<br>') + postHtml;
+            
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'document.doc';
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("Word Document downloaded!", "success");
+        }
+
+        // Tool 6: DOC to Text
+        function extractDOCXText(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const arrayBuffer = event.target.result;
+                mammoth.extractRawText({arrayBuffer: arrayBuffer})
+                    .then(function(result){
+                        const text = result.value;
+                        document.getElementById('doc-text-output').value = text;
+                        document.getElementById('doc-output-container').classList.remove('hidden');
+                        showToast("Document parsed successfully!", "success");
+                    })
+                    .catch(function(err){
+                        console.error(err);
+                        showToast("Failed to read DOCX.", "error");
+                    });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Tool 7: Image OCR
+        async function performOCR(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const progressContainer = document.getElementById('ocr-progress-container');
+            const progressBar = document.getElementById('ocr-progress-bar');
+            const statusText = document.getElementById('ocr-status');
+            const percentText = document.getElementById('ocr-percent');
+            const outputContainer = document.getElementById('ocr-output-container');
+            
+            progressContainer.classList.remove('hidden');
+            outputContainer.classList.add('hidden');
+            
+            try {
+                const result = await Tesseract.recognize(file, 'eng', {
+                    logger: m => {
+                        if (m.status === 'recognizing text') {
+                            const p = Math.round(m.progress * 100);
+                            progressBar.style.width = p + '%';
+                            percentText.innerText = p + '%';
+                            statusText.innerText = 'Extracting Text...';
+                        } else {
+                            statusText.innerText = 'Initializing Engine...';
+                        }
+                    }
+                });
+                
+                document.getElementById('ocr-text-output').value = result.data.text;
+                progressContainer.classList.add('hidden');
+                outputContainer.classList.remove('hidden');
+                showToast("Text extracted successfully!", "success");
+                
+            } catch(err) {
+                console.error(err);
+                progressContainer.classList.add('hidden');
+                showToast("OCR processing failed.", "error");
+            }
+        }
+
+        // Tool 8: YouTube Thumbnail
+        function fetchYTThumbnails() {
+            const url = document.getElementById('yt-url').value;
+            // Regex to extract video ID
+            const match = url.match(/(?:v=|\/)([0-9A-Za-z_-]{11}).*/);
+            
+            if(!match) {
+                showToast("Invalid YouTube URL", "error");
+                return;
+            }
+            const vidId = match[1];
+            
+            const hdUrl = `https://img.youtube.com/vi/${vidId}/maxresdefault.jpg`;
+            const hqUrl = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
+            const mqUrl = `https://img.youtube.com/vi/${vidId}/mqdefault.jpg`;
+            
+            document.getElementById('yt-img-hd').src = hdUrl;
+            document.getElementById('yt-dl-hd').href = hdUrl;
+            
+            document.getElementById('yt-img-hq').src = hqUrl;
+            document.getElementById('yt-dl-hq').href = hqUrl;
+            
+            document.getElementById('yt-img-mq').src = mqUrl;
+            document.getElementById('yt-dl-mq').href = mqUrl;
+            
+            document.getElementById('yt-results').classList.remove('hidden');
+            showToast("Thumbnails fetched!", "success");
+        }
+
+        // Tool 9: Password Generator
+        function generatePassword() {
+            const len = parseInt(document.getElementById('pwd-length').value);
+            const useUpper = document.getElementById('pwd-upper').checked;
+            const useLower = document.getElementById('pwd-lower').checked;
+            const useNum = document.getElementById('pwd-nums').checked;
+            const useSym = document.getElementById('pwd-syms').checked;
+            
+            if(!useUpper && !useLower && !useNum && !useSym) {
+                document.getElementById('pwd-lower').checked = true;
+                return generatePassword(); // re-run
+            }
+
+            const chars = {
+                upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                lower: 'abcdefghijklmnopqrstuvwxyz',
+                num: '0123456789',
+                sym: '!@#$%^&*()_+~`|}{[]:;?><,./-='
+            };
+            
+            let charPool = '';
+            if(useUpper) charPool += chars.upper;
+            if(useLower) charPool += chars.lower;
+            if(useNum) charPool += chars.num;
+            if(useSym) charPool += chars.sym;
+            
+            let password = '';
+            for(let i=0; i<len; i++) {
+                password += charPool.charAt(Math.floor(Math.random() * charPool.length));
+            }
+            
+            document.getElementById('pwd-output').value = password;
+            updatePasswordStrength(len, useUpper, useLower, useNum, useSym);
+        }
+
+        function updatePasswordStrength(len, u, l, n, s) {
+            let typesCount = u + l + n + s;
+            let score = 0;
+            
+            if (len > 8) score += 1;
+            if (len > 12) score += 1;
+            if (typesCount >= 3) score += 1;
+            if (typesCount === 4 && len >= 14) score += 1;
+            
+            const textEl = document.getElementById('pwd-strength-text');
+            const bars = [
+                document.getElementById('str-1'), document.getElementById('str-2'),
+                document.getElementById('str-3'), document.getElementById('str-4')
+            ];
+            
+            // reset bars
+            bars.forEach(b => { b.className = 'h-full w-1/4 bg-gray-300 dark:bg-gray-600 transition-colors'; });
+            
+            const colors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-green-500'];
+            const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+            
+            let level = Math.min(Math.max(score, 0), 3);
+            textEl.innerText = labels[level];
+            textEl.className = `font-medium text-${colors[level].split('-')[1]}-500`;
+            
+            for(let i = 0; i <= level; i++) {
+                bars[i].className = `h-full w-1/4 ${colors[level]} transition-colors`;
+            }
+        }
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGrid();
+        });
+
+    </script>
+</body>
+</html>
